@@ -58,6 +58,19 @@ func TestBufMultipleWrite(t *testing.T) {
 	}
 }
 
+func TestBufSuccessiveWrites(t *testing.T) {
+	var bytea [1024]byte
+
+	b := bytes.NewBuffer(bytea[:0])
+	_, _ = b.WriteString("apples")
+	_, _ = b.WriteString("onions")
+
+	output := bytes.NewBuffer(bytea[:12])
+	if get, want := output.String(), "applesonions"; get != want {
+		t.Errorf("output of successive writes: get %q, expect %q", get, want)
+	}
+}
+
 func TestSlicedArrayCap(t *testing.T) {
 
 	var bytea [1024]byte
