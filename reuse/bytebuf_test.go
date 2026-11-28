@@ -71,6 +71,47 @@ func TestBufSuccessiveWrites(t *testing.T) {
 	}
 }
 
+var strs = []string{"apples", "are", "sweeter", "than", "onions"}
+var sep = " "
+
+func useRawByteSlice() string {
+	var b []byte
+	buf := bytes.NewBuffer(b)
+	for _, s := range strs {
+		buf.WriteString(s)
+		buf.WriteString(sep)
+	}
+	return buf.String()
+}
+
+func useSmartByteSlice() string {
+	var bytea [1024]byte // avoids allocations on growing slice size
+	b := bytea[:0]
+	buf := bytes.NewBuffer(b)
+	for _, s := range strs {
+		buf.WriteString(s)
+		buf.WriteString(sep)
+	}
+	return buf.String()
+}
+
+// go test -bench=^BenchmarkRawSlice$ -run=^$ -memprofile=mem.out -memprofilerate=1
+// go tool pprof -alloc_objects mem.out -> web
+func BenchmarkRawSlice(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = useRawByteSlice() + "surely"
+	}
+}
+
+// go test -bench=^BenchmarkSmartSlice$ -run=^$ -memprofile=mem.out -memprofilerate=1
+// go tool pprof -alloc_objects mem.out -> web
+func BenchmarkSmartSlice(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = useSmartByteSlice() + "surely"
+	}
+}
 func TestSlicedArrayCap(t *testing.T) {
 
 	var bytea [1024]byte
