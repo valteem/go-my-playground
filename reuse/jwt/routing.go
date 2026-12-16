@@ -27,11 +27,11 @@ func ToRoutingClaim(headerName string) RoutingClaim {
 	}
 
 	name := headerName[len(HeaderJWTClaim):]
-	if strings.HasPrefix(headerName, ".") && len(name) > 1 {
+	if strings.HasPrefix(name, ".") && len(name) > 1 {
 		rc.Match = true
 		rc.Separator = Dot
 		rc.Claims = strings.Split(name[1:], ".")
-	} else if strings.HasPrefix(headerName, "[") && strings.HasSuffix(headerName, "]") && len(name) > 2 {
+	} else if strings.HasPrefix(name, "[") && strings.HasSuffix(headerName, "]") && len(name) > 2 {
 		rc.Match = true
 		rc.Separator = Square
 		rc.Claims = strings.Split(name[1:len(name)-1], "][")
